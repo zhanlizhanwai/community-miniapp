@@ -1,0 +1,143 @@
+<!--pages/index/index.wxml-->
+<view class="page-container">
+  <!-- 搜索栏 -->
+  <view class="search-container">
+    <view class="search-box">
+      <icon class="search-icon" type="search" size="16" color="#95a5a6" />
+      <input 
+        class="search-input" 
+        type="text" 
+        placeholder="搜索社群名称或关键词" 
+        placeholder-class="search-placeholder"
+        value="{{searchKeyword}}"
+        bindinput="onSearchInput"
+        bindconfirm="onSearchConfirm"
+        confirm-type="search"
+      />
+    </view>
+  </view>
+
+  <!-- 分类区域 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">社群分类</text>
+      <text class="section-more" bindtap="goToMine">全部 ></text>
+    </view>
+    
+    <view class="categories-container">
+      <scroll-view class="categories-scroll" scroll-x="true">
+        <view class="categories-list">
+          <block wx:for="{{categories}}" wx:key="id">
+            <view 
+              class="category-item {{currentCategoryId == item.id ? 'active' : ''}}"
+              data-id="{{item.id}}"
+              data-name="{{item.name}}"
+              bindtap="onCategoryTap"
+            >
+              <view class="category-icon">
+                <image 
+                  class="category-img" 
+                  src="{{item.icon || '/images/category-default.png'}}" 
+                  mode="aspectFit"
+                />
+              </view>
+              <text class="category-name">{{item.name}}</text>
+            </view>
+          </block>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 热门群组 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">热门社群</text>
+      <text class="section-subtitle">发现优质社群</text>
+    </view>
+    
+    <!-- 加载状态 -->
+    <block wx:if="{{loading}}">
+      <view class="loading-container">
+        <view class="loading-spinner"></view>
+        <text class="loading-text">加载中...</text>
+      </view>
+    </block>
+    
+    <!-- 空状态 -->
+    <block wx:if="{{!loading && hotGroups.length === 0}}">
+      <view class="empty-container">
+        <image class="empty-icon" src="/images/empty-groups.png" mode="aspectFit" />
+        <text class="empty-text">暂无热门社群</text>
+        <text class="empty-subtext">稍后再来看看吧</text>
+      </view>
+    </block>
+    
+    <!-- 群组列表 -->
+    <block wx:if="{{!loading && hotGroups.length > 0}}">
+      <view class="groups-container">
+        <block wx:for="{{hotGroups}}" wx:key="id">
+          <view 
+            class="group-card"
+            data-id="{{item.id}}"
+            data-name="{{item.name}}"
+            bindtap="onGroupTap"
+          >
+            <view class="group-header">
+              <view class="group-title-container">
+                <text class="group-title">{{item.name}}</text>
+                <view class="group-tag {{item.category_name ? '' : 'hidden'}}">
+                  <text class="group-tag-text">{{item.category_name}}</text>
+                </view>
+              </view>
+              <view class="group-meta">
+                <text class="group-member-count">{{item.member_count || 0}}人</text>
+              </view>
+            </view>
+            
+            <view class="group-description">
+              <text class="group-desc-text">{{item.description || '暂无描述'}}</text>
+            </view>
+            
+            <view class="group-footer">
+              <view class="group-footer-left">
+                <icon class="group-footer-icon" type="location" size="14" color="#95a5a6" />
+                <text class="group-footer-text">{{item.region || '全国'}}</text>
+              </view>
+              <view class="group-footer-right">
+                <text class="group-join-text">点击查看</text>
+                <icon class="group-arrow" type="arrowright" size="14" color="#95a5a6" />
+              </view>
+            </view>
+          </view>
+        </block>
+      </view>
+    </block>
+    
+    <!-- 加载更多 -->
+    <block wx:if="{{!loading && hotGroups.length > 0 && pageInfo.hasMore}}">
+      <view class="load-more-container" bindtap="loadMoreData">
+        <block wx:if="{{loadingMore}}">
+          <view class="loading-more">
+            <view class="loading-more-spinner"></view>
+            <text class="loading-more-text">加载中...</text>
+          </view>
+        </block>
+        <block wx:else>
+          <text class="load-more-text">点击加载更多</text>
+        </block>
+      </view>
+    </block>
+    
+    <block wx:if="{{!loading && hotGroups.length > 0 && !pageInfo.hasMore}}">
+      <view class="no-more-container">
+        <text class="no-more-text">没有更多了</text>
+      </view>
+    </block>
+  </view>
+
+  <!-- 底部提示 -->
+  <view class="bottom-tip">
+    <text class="bottom-tip-text">点击社群查看详情，观看广告解锁二维码</text>
+  </view>
+</view>

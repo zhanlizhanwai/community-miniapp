@@ -1,0 +1,71 @@
+<!--pages/mine/mine.wxml-->
+<view class="page-container">
+  <!-- 用户信息区域 -->
+  <view class="user-section">
+    <!-- 未登录状态 -->
+    <block wx:if="{{!isLoggedIn}}">
+      <view class="user-card">
+        <image class="avatar" src="/images/avatar-default.png" mode="aspectFill" />
+        <view class="user-info">
+          <text class="nickname">点击登录</text>
+          <text class="desc">登录后解锁更多功能</text>
+        </view>
+        <button class="login-btn" bindtap="handleLogin">
+          <text>登录</text>
+        </button>
+      </view>
+    </block>
+    
+    <!-- 已登录状态 -->
+    <block wx:if="{{isLoggedIn && userInfo}}">
+      <view class="user-card logged">
+        <image class="avatar" src="{{userInfo.avatar_url || '/images/avatar-default.png'}}" mode="aspectFill" bindtap="handleGetUserProfile" />
+        <view class="user-info">
+          <text class="nickname">{{userInfo.nickname || '微信用户'}}</text>
+          <text class="desc">ID: {{userInfo.id}}</text>
+        </view>
+        <button class="logout-btn" bindtap="handleLogout">
+          <text>退出</text>
+        </button>
+      </view>
+    </block>
+    
+    <!-- 统计数据 -->
+    <view class="stats-section" wx:if="{{isLoggedIn}}">
+      <view class="stats-item">
+        <text class="stats-value">{{stats.unlocked_groups}}</text>
+        <text class="stats-label">已解锁群</text>
+      </view>
+      <view class="stats-divider"></view>
+      <view class="stats-item">
+        <text class="stats-value">{{stats.today_unlocks}}</text>
+        <text class="stats-label">今日解锁</text>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 菜单列表 -->
+  <view class="menu-section">
+    <block wx:for="{{menuItems}}" wx:key="title">
+      <view class="menu-item" data-url="{{item.url}}" bindtap="onMenuTap">
+        <view class="menu-left">
+          <image class="menu-icon" src="{{item.icon}}" mode="aspectFit" />
+          <view class="menu-info">
+            <text class="menu-title">{{item.title}}</text>
+            <text class="menu-desc">{{item.desc}}</text>
+          </view>
+        </view>
+        <view class="menu-right">
+          <text class="menu-count" wx:if="{{item.count > 0}}">{{item.count}}</text>
+          <icon class="menu-arrow" type="arrowright" size="14" color="#95a5a6" />
+        </view>
+      </view>
+    </block>
+  </view>
+  
+  <!-- 版本信息 -->
+  <view class="version-section">
+    <text class="version-text">社群汇 v1.0.0</text>
+    <text class="copyright-text">© 2024 社群汇团队</text>
+  </view>
+</view>

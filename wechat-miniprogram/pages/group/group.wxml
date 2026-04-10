@@ -1,0 +1,136 @@
+<!--pages/group/group.wxml-->
+<view class="page-container">
+  <!-- 加载状态 -->
+  <block wx:if="{{loading}}">
+    <view class="loading-container">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">加载中...</text>
+    </view>
+  </block>
+  
+  <!-- 群组详情 -->
+  <block wx:if="{{!loading && group}}">
+    <!-- 群组信息卡片 -->
+    <view class="group-card">
+      <view class="group-header">
+        <view class="group-title-container">
+          <text class="group-title">{{group.name}}</text>
+          <view class="group-tags">
+            <view class="group-tag" wx:if="{{group.category_name}}">
+              <text class="group-tag-text">{{group.category_name}}</text>
+            </view>
+            <view class="group-tag tag-hot" wx:if="{{group.is_hot}}">
+              <text class="group-tag-text">热门</text>
+            </view>
+            <view class="group-tag tag-recommend" wx:if="{{group.is_recommended}}">
+              <text class="group-tag-text">推荐</text>
+            </view>
+          </view>
+        </view>
+        <view class="group-meta">
+          <text class="group-member-count">{{group.member_count || 0}}人</text>
+        </view>
+      </view>
+      
+      <view class="group-info-row">
+        <view class="info-item">
+          <icon class="info-icon" type="location" size="16" color="#7f8c8d" />
+          <text class="info-text">{{group.region || '全国'}}</text>
+        </view>
+      </view>
+      
+      <view class="group-description">
+        <text class="desc-label">群简介</text>
+        <text class="desc-text">{{group.description || '暂无描述'}}</text>
+      </view>
+      
+      <!-- 标签 -->
+      <view class="group-tags-container" wx:if="{{group.tags && group.tags.length > 0}}">
+        <block wx:for="{{group.tags}}" wx:key="index">
+          <view class="tag-item">
+            <text class="tag-text">{{item}}</text>
+          </view>
+        </block>
+      </view>
+    </view>
+    
+    <!-- 二维码区域 -->
+    <view class="qrcode-section">
+      <view class="section-header">
+        <text class="section-title">群二维码</text>
+        <text class="section-status {{isUnlocked ? 'unlocked' : 'locked'}}">
+          {{isUnlocked ? '已解锁' : '未解锁'}}
+        </text>
+      </view>
+      
+      <!-- 未解锁状态 -->
+      <block wx:if="{{!isUnlocked}}">
+        <view class="qrcode-locked">
+          <image class="qrcode-blur" src="/images/qrcode-placeholder.png" mode="aspectFit" />
+          <view class="lock-overlay">
+            <icon class="lock-icon" type="waiting" size="48" color="#fff" />
+            <text class="lock-text">观看广告解锁二维码</text>
+            <button class="unlock-btn" bindtap="onUnlockTap" loading="{{adLoading}}">
+              <icon type="download" size="16" color="#fff" />
+              <text>观看广告解锁</text>
+            </button>
+          </view>
+        </view>
+      </block>
+      
+      <!-- 已解锁状态 -->
+      <block wx:if="{{isUnlocked}}">
+        <view class="qrcode-unlocked">
+          <image 
+            class="qrcode-image" 
+            src="{{qrCodeUrl || '/images/qrcode-placeholder.png'}}" 
+            mode="aspectFit"
+            bindtap="previewQrCode"
+          />
+          
+          <view class="qrcode-actions">
+            <button class="action-btn" bindtap="previewQrCode">
+              <icon type="search" size="16" color="#2c3e50" />
+              <text>查看大图</text>
+            </button>
+            <button class="action-btn primary" bindtap="saveQrCodeToAlbum">
+              <icon type="download" size="16" color="#fff" />
+              <text>保存到相册</text>
+            </button>
+          </view>
+          
+          <view class="qrcode-tips">
+            <text class="tips-text">💡 长按识别或保存后用微信扫码入群</text>
+          </view>
+          
+          <view class="qrcode-expire" wx:if="{{tokenExpireAt}}">
+            <text class="expire-text">有效期至：{{tokenExpireAt}}</text>
+          </view>
+        </view>
+      </block>
+    </view>
+    
+    <!-- 提示信息 -->
+    <view class="tips-section">
+      <view class="tips-card">
+        <text class="tips-title">📌 入群提示</text>
+        <text class="tips-item">1. 扫码后请在7天内入群</text>
+        <text class="tips-item">2. 群二维码7天后自动失效</text>
+        <text class="tips-item">3. 如遇二维码失效，请联系客服更新</text>
+        <text class="tips-item">4. 每个用户每个群只能解锁一次</text>
+      </view>
+    </view>
+    
+    <!-- 底部操作 -->
+    <view class="bottom-actions">
+      <button class="action-button share" open-type="share">
+        <icon type="share" size="20" color="#2c3e50" />
+        <text>分享</text>
+      </button>
+      <button class="action-button copy" bindtap="copyGroupName">
+        <icon type="download" size="20" color="#2c3e50" />
+        <text>复制群名</text>
+      </button>
+    </view>
+  </block>
+</view>
